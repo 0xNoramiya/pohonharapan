@@ -28,6 +28,7 @@ export type ManifestoTema = {
   emoji: string;
   jumlah_suara: number;
   intisari: string;
+  aksi: string[];
 };
 
 export type Manifesto = {
@@ -43,16 +44,16 @@ export type Manifesto = {
 // ==================== THEMES ====================
 
 export const THEMES: Record<Tema, { emoji: string; warna: string; warnaTeks: string }> = {
-  "Lingkungan & Alam":      { emoji: "🌱", warna: "#10b981", warnaTeks: "#065f46" },
-  "Pendidikan":             { emoji: "📚", warna: "#3b82f6", warnaTeks: "#1e3a8a" },
-  "Kesehatan":              { emoji: "❤️", warna: "#ec4899", warnaTeks: "#9f1239" },
-  "Infrastruktur":          { emoji: "🏗️", warna: "#a16207", warnaTeks: "#713f12" },
-  "Sosial & Gotong Royong": { emoji: "🤝", warna: "#f59e0b", warnaTeks: "#92400e" },
-  "Ekonomi":                { emoji: "💼", warna: "#16a34a", warnaTeks: "#14532d" },
-  "Keamanan":               { emoji: "🛡️", warna: "#7c3aed", warnaTeks: "#4c1d95" },
-  "Budaya & Spiritual":     { emoji: "🎭", warna: "#ea580c", warnaTeks: "#7c2d12" },
-  "Keluarga & Anak":        { emoji: "👨‍👩‍👧", warna: "#fb7185", warnaTeks: "#9f1239" },
-  "Lainnya":                { emoji: "✨", warna: "#64748b", warnaTeks: "#334155" },
+  "Lingkungan & Alam":      { emoji: "🌱", warna: "#4a5a36", warnaTeks: "#2c3720" },
+  "Pendidikan":             { emoji: "📚", warna: "#3a4a5e", warnaTeks: "#1d2738" },
+  "Kesehatan":              { emoji: "❤️", warna: "#a04a4a", warnaTeks: "#582525" },
+  "Infrastruktur":          { emoji: "🏗️", warna: "#7a5a3c", warnaTeks: "#3f2f1f" },
+  "Sosial & Gotong Royong": { emoji: "🤝", warna: "#c8932a", warnaTeks: "#6b4d10" },
+  "Ekonomi":                { emoji: "💼", warna: "#5a6f3e", warnaTeks: "#34421f" },
+  "Keamanan":               { emoji: "🛡️", warna: "#2c3a55", warnaTeks: "#161e2c" },
+  "Budaya & Spiritual":     { emoji: "🎭", warna: "#b8412c", warnaTeks: "#7d2a1a" },
+  "Keluarga & Anak":        { emoji: "👨‍👩‍👧", warna: "#c2745a", warnaTeks: "#6e3b29" },
+  "Lainnya":                { emoji: "✨", warna: "#6c6a63", warnaTeks: "#3b3d44" },
 };
 
 export const SIZE_BY_EMOSI: Record<KekuatanEmosi, number> = {
@@ -98,21 +99,83 @@ export function classifyMock(teks: string): { tema: Tema; emoji: string; kekuata
 
 // ==================== MANIFESTO GENERATOR ====================
 
-const PEMBUKA = "Di antara halaman-halaman yang saling bertegur sapa dan dapur-dapur yang berbisik tentang hari esok, kami warga {NAMA} menyatukan suara. Apa yang kami harapkan bukan kemewahan, melainkan kampung yang utuh — bagi kami, bagi anak-anak, bagi yang akan datang.";
+const PEMBUKA = "Kami warga {NAMA} bersepakat: harapan saja tidak cukup. Pamflet ini merangkum {N} suara warga menjadi rencana yang akan dijalankan bersama — satu langkah, lalu langkah berikutnya — dimulai bulan ini.";
 
-const PENUTUP = "Manifesto ini bukan daftar permintaan kepada siapa-siapa. Ini adalah janji kami kepada diri sendiri dan tetangga sebelah. {N} suara hari ini, semoga menjadi seratus esok hari, dan sebuah kampung yang utuh setelahnya.";
+const PENUTUP = "Pamflet ini bukan daftar permintaan kepada siapa-siapa. Ini janji kami kepada diri sendiri dan tetangga sebelah. Setiap tindakan di atas akan ditinjau pada rapat warga berikutnya: apa yang sudah jalan, apa yang masih tersendat, apa yang perlu dirumuskan ulang. {N} suara hari ini, langkah pertama besok pagi.";
 
 const INTISARI: Record<Tema, string> = {
-  "Lingkungan & Alam": "Kami merindukan kampung yang hidup berdampingan dengan alam: sampah yang dipilah, air yang jernih, pepohonan yang tetap berdiri.",
-  "Pendidikan": "Pendidikan bukan hak istimewa. Anak-anak kami berhak melaju setinggi-tingginya cita, tanpa terhalang siapa orang tuanya.",
-  "Kesehatan": "Kampung yang sehat adalah kampung yang kuat. Posyandu yang aktif, gizi yang cukup, dan tubuh yang bugar adalah hak setiap warga.",
-  "Infrastruktur": "Jalan yang mulus, lampu yang menyala, drainase yang tidak meluap — hal-hal kecil yang membuat hidup sehari-hari lebih bermartabat.",
-  "Sosial & Gotong Royong": "Kami ingin menghidupkan kembali yang nyaris hilang — kerja bakti yang rutin, tegur sapa yang tulus, dan tetangga yang benar-benar bertetangga.",
-  "Ekonomi": "Warung tetangga seharusnya tetap ramai. Kemandirian ekonomi kampung dimulai dari saling membeli, saling membutuhkan.",
-  "Keamanan": "Malam yang tenang, anak gadis yang pulang ngaji tanpa takut, dan kampung yang menjaga dirinya sendiri.",
-  "Budaya & Spiritual": "Tradisi adalah akar. Kami ingin tradisi yang tidak menjadi pajangan, melainkan tetap hidup dalam keseharian.",
-  "Keluarga & Anak": "Yang termuda dan yang tertua adalah cermin kampung. Ruang main yang teduh untuk anak-anak, dan kunjungan rutin agar lansia tidak kesepian.",
-  "Lainnya": "Suara-suara yang tak mudah dikategorikan, namun tetap bagian dari nadi kampung ini.",
+  "Lingkungan & Alam": "Kami sepakat menjadikan kampung yang lestari sebagai tanggung jawab tiap rumah, bukan sekadar harapan.",
+  "Pendidikan": "Kami sepakat memastikan tidak ada anak kampung yang tertinggal dari sekolahnya, apapun keadaan keluarganya.",
+  "Kesehatan": "Kami sepakat membangun kampung yang sehat secara aktif, bukan menunggu sakit datang lebih dulu.",
+  "Infrastruktur": "Kami sepakat memperjuangkan fasilitas dasar yang layak — lewat swadaya, dan tekanan kolektif kepada pengambil keputusan.",
+  "Sosial & Gotong Royong": "Kami sepakat menghidupkan kembali kebiasaan saling tahu, saling bantu, dan saling jaga sebagai dasar kehidupan kampung.",
+  "Ekonomi": "Kami sepakat memutar uang di dalam kampung sebelum keluar, dan saling menopang usaha tetangga.",
+  "Keamanan": "Kami sepakat menjaga kampung sendiri — bukan menyerahkan rasa aman kepada orang lain.",
+  "Budaya & Spiritual": "Kami sepakat menjaga tradisi dan ibadah tetap menjadi nadi keseharian, bukan sekadar peringatan tahunan.",
+  "Keluarga & Anak": "Kami sepakat memberi tempat yang aman dan teduh bagi yang termuda dan yang tertua, sebagai cermin kampung.",
+  "Lainnya": "Suara-suara di luar kategori utama tetap dibawa ke rapat warga berikutnya untuk dirumuskan menjadi rencana konkret.",
+};
+
+const AKSI: Record<Tema, string[]> = {
+  "Lingkungan & Alam": [
+    "Pilah sampah organik dan anorganik di tiap rumah, dimulai bulan depan dengan tempat sampah dua warna.",
+    "Kerja bakti pembersihan saluran air dan sungai tiap dua minggu, jadwal tetap hari Minggu pagi.",
+    "Tanam minimal lima pohon per RT sebelum musim hujan tahun ini, dengan dana iuran warga.",
+    "Hentikan pembakaran sampah; dirikan satu komposter komunal di tiap RT dalam tiga bulan.",
+  ],
+  "Pendidikan": [
+    "Bentuk kelompok belajar warga untuk anak SD–SMP, dua kali seminggu di balai RW.",
+    "Daftar anak-anak yang terancam putus sekolah; cari dukungan beasiswa lokal dalam tiga bulan.",
+    "Sediakan rak buku komunitas di pos ronda, terbuka 24 jam, pinjam bebas dengan catatan sederhana.",
+    "Undang relawan guru atau profesional sekali sebulan untuk literasi dan keterampilan praktis.",
+  ],
+  "Kesehatan": [
+    "Aktifkan posyandu balita dan lansia setiap bulan pada tanggal tetap, dengan kader bergiliran.",
+    "Pemeriksaan tensi dan gula gratis dua kali setahun, kerja sama dengan puskesmas terdekat.",
+    "Senam bersama tiap Minggu pagi di lapangan kampung, terbuka untuk semua usia.",
+    "Edukasi gizi dan stunting bagi ibu hamil dan menyusui di tiap rapat RT.",
+  ],
+  "Infrastruktur": [
+    "Inventarisasi jalan rusak, lampu mati, dan saluran tersumbat dalam dua minggu, oleh tim lima warga.",
+    "Ajukan proposal perbaikan ke kelurahan dengan dukungan tanda tangan minimal 50 KK.",
+    "Iuran swadaya untuk perbaikan kecil yang tidak bisa menunggu — diumumkan terbuka.",
+    "Pasang lampu jalan tambahan di tiga titik tergelap sebelum tiga bulan ke depan.",
+  ],
+  "Sosial & Gotong Royong": [
+    "Kerja bakti rutin tiap bulan, hari Minggu pagi — satu jam saja, tapi konsisten.",
+    "Hidupkan kembali siskamling: jadwal piket dua orang per malam, bergilir tiap RT.",
+    "Halal bihalal dan acara kampung minimal dua kali setahun, panitia bergantian.",
+    "Daftar warga yang butuh bantuan tiap bulan (sakit, lansia tinggal sendiri); dijenguk bergantian.",
+  ],
+  "Ekonomi": [
+    "Bentuk paguyuban UMKM kampung; pertemuan tiap dua minggu untuk berbagi pelanggan dan keluhan.",
+    "Promosi warung tetangga di grup WhatsApp warga — beli dari tetangga sebelum dari aplikasi.",
+    "Pasar mini kampung tiap akhir pekan, di lapangan atau halaman balai RW.",
+    "Pelatihan pembukuan sederhana untuk pemilik warung dan UMKM, satu kali per kuartal.",
+  ],
+  "Keamanan": [
+    "Hidupkan ronda malam: dua orang per pos, jadwal bergilir tiap RT, mulai minggu depan.",
+    "Pasang penerangan jalan tambahan di titik rawan dalam tiga bulan, prioritas gang sempit.",
+    "Buat grup darurat WhatsApp lintas RT — aktif 24 jam, hanya untuk urusan keamanan.",
+    "Edukasi pencegahan narkoba dan kekerasan untuk remaja, tiap kuartal di balai RW.",
+  ],
+  "Budaya & Spiritual": [
+    "Pertahankan kegiatan keagamaan rutin: pengajian, ibadah bersama, perayaan hari besar.",
+    "Hidupkan tradisi kampung — bersih kampung, sedekah bumi, atau yang setara — minimal sekali setahun.",
+    "Libatkan anak-anak muda dalam tradisi: jadi panitia, dokumentator, atau pelaksana lapangan.",
+    "Tetap sederhana — fokus pada makna dan kebersamaan, bukan kemegahan.",
+  ],
+  "Keluarga & Anak": [
+    "Bangun atau perbaiki ruang main anak yang teduh sebelum akhir tahun, dana iuran warga.",
+    "Kunjungan rutin ke lansia oleh kader RT, minimal sekali sebulan, dijadwalkan terbuka.",
+    "Aturan bersama: jam pulang anak-anak, batas main di luar saat magrib, disepakati per RT.",
+    "Aktivitas anak rutin tiap minggu: lomba sederhana, mengaji, atau belajar kelompok.",
+  ],
+  "Lainnya": [
+    "Catat semua harapan yang belum masuk kategori utama dalam daftar terbuka warga.",
+    "Bahas di rapat warga berikutnya untuk dijadikan rencana konkret atau dialihkan ke tema yang sesuai.",
+    "Pastikan tidak ada suara yang hilang — setiap warga punya tempat dalam pamflet ini.",
+  ],
 };
 
 const MINOR_PHRASE: Record<Tema, string> = {
@@ -161,6 +224,7 @@ export function generateMockManifesto(daun: Daun[], namaKampung: string = "Kampu
       emoji: THEMES[tema].emoji,
       jumlah_suara: count,
       intisari: INTISARI[tema],
+      aksi: AKSI[tema],
     })),
     tema_minor: minor.length > 0
       ? `Suara-suara lain juga berbisik tentang ${minor.map(([t]) => MINOR_PHRASE[t]).join(", ")}.`

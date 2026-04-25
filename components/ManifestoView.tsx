@@ -1,15 +1,247 @@
 "use client";
 
+import { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Manifesto } from "@/lib/mock";
 
-type Props = {
+const ROMANS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+function manifestoToText(manifesto: Manifesto): string {
+  const temaText = manifesto.tema_utama
+    .map((t) => {
+      const aksi = t.aksi
+        .map((a, i) => `  ${(i + 1).toString().padStart(2, "0")}. ${a}`)
+        .join("\n");
+      return `${t.emoji} ${t.nama} (${t.jumlah_suara} suara)\n${t.intisari}\nTindakan:\n${aksi}`;
+    })
+    .join("\n\n");
+  return (
+    `${manifesto.judul}\n${manifesto.subjudul}\n\n` +
+    `${manifesto.pembuka}\n\n` +
+    temaText +
+    (manifesto.tema_minor ? `\n\n${manifesto.tema_minor}` : "") +
+    `\n\n${manifesto.penutup}\n\n${manifesto.tanda}`
+  );
+}
+
+type ContentProps = {
+  manifesto: Manifesto;
+  onClose?: () => void;
+  secondaryAction?: ReactNode;
+};
+
+export function ManifestoContent({ manifesto, onClose, secondaryAction }: ContentProps) {
+  const subjudulParts = manifesto.subjudul.split(" · ");
+  const judulRest = manifesto.judul.replace(/^Manifesto\s*/i, "");
+
+  return (
+    <>
+      {/* Pamphlet noise grain */}
+      <div className="absolute inset-0 noise-overlay opacity-[0.09] mix-blend-multiply pointer-events-none" />
+
+      {/* Close button (modal mode) */}
+      {onClose && (
+        <button
+          onClick={onClose}
+          aria-label="Tutup"
+          className="absolute top-3 right-3 z-20 w-9 h-9 ribbon flex items-center justify-center bg-paper hover:bg-clay hover:text-paper border border-ink/40 transition-colors"
+        >
+          ✕
+        </button>
+      )}
+
+      {/* Top ribbon */}
+      <div className="border-b-2 border-ink/80 px-6 md:px-10 py-3 ribbon flex justify-between items-center text-ink-soft">
+        <span>Pamflet Kolektif</span>
+        <span className="text-clay">✻</span>
+        <span className="hidden sm:inline">{subjudulParts[1] ?? ""}</span>
+      </div>
+
+      {/* Body */}
+      <div className="px-6 md:px-14 pt-10 md:pt-14 pb-12 relative">
+        {/* Series mark */}
+        <div className="ribbon text-center text-clay mb-5 flex items-center justify-center gap-3">
+          <span className="h-px w-12 bg-clay/50" />
+          <span>No. 01 — {subjudulParts[0]}</span>
+          <span className="h-px w-12 bg-clay/50" />
+        </div>
+
+        {/* Title block */}
+        <div className="text-center mb-2">
+          <h1
+            className="font-display display-soft italic leading-[0.85] tracking-[-0.02em]"
+            style={{ fontSize: "clamp(3rem, 9vw, 5.8rem)" }}
+          >
+            Manifesto
+          </h1>
+          <h2
+            className="font-display display-crisp leading-[0.92] tracking-[-0.02em] text-clay mt-1"
+            style={{ fontSize: "clamp(2.2rem, 7vw, 4.2rem)" }}
+          >
+            {judulRest}
+          </h2>
+        </div>
+
+        {/* Ornament rule */}
+        <div className="flex items-center gap-3 my-9">
+          <div className="flex-1 h-px bg-ink/40" />
+          <span className="ribbon text-clay tracking-[0.4em]">✻ ❋ ✻</span>
+          <div className="flex-1 h-px bg-ink/40" />
+        </div>
+
+        {/* Pembuka with drop cap */}
+        <p
+          className="drop-cap font-body text-[1.05rem] leading-[1.72] mb-12"
+          style={{ textAlign: "justify", hyphens: "auto" }}
+        >
+          {manifesto.pembuka}
+        </p>
+
+        {/* Section header */}
+        <div className="ribbon text-clay mb-6 flex items-center gap-3">
+          <span>Rencana Per Bidang</span>
+          <span className="flex-1 h-px bg-clay/40" />
+          <span>{manifesto.tema_utama.length} tema</span>
+        </div>
+
+        {/* Tema utama */}
+        <div className="space-y-10 mb-12">
+          {manifesto.tema_utama.map((t, i) => (
+            <motion.section
+              key={t.nama}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 + i * 0.1 }}
+              className="grid grid-cols-[3.2rem_1fr] gap-2 md:gap-4"
+            >
+              <div className="font-display italic text-clay leading-none pt-1 text-[2.4rem]">
+                {ROMANS[i] ?? `${i + 1}.`}
+              </div>
+              <div>
+                <div className="flex items-baseline gap-3 mb-2 flex-wrap">
+                  <span className="text-2xl">{t.emoji}</span>
+                  <h3 className="font-display display-crisp text-[1.6rem] leading-tight">
+                    {t.nama}
+                  </h3>
+                  <span className="ribbon text-ink-faint ml-auto">
+                    {t.jumlah_suara.toString().padStart(2, "0")} suara
+                  </span>
+                </div>
+                <p
+                  className="font-body text-[1rem] leading-[1.6] text-ink-soft mb-4"
+                  style={{ textAlign: "justify", hyphens: "auto" }}
+                >
+                  {t.intisari}
+                </p>
+
+                <div className="border-t border-ink/25 pt-3">
+                  <div className="ribbon text-clay mb-3">── Tindakan ──</div>
+                  <ol className="space-y-2 list-none m-0 p-0">
+                    {t.aksi.map((a, j) => (
+                      <li
+                        key={j}
+                        className="grid grid-cols-[2.4rem_1fr] gap-1 items-baseline"
+                      >
+                        <span className="ribbon text-clay self-start pt-1.5">
+                          {(j + 1).toString().padStart(2, "0")}
+                        </span>
+                        <span className="font-body text-[0.98rem] leading-[1.55] text-ink">
+                          {a}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </motion.section>
+          ))}
+        </div>
+
+        {/* Minor */}
+        {manifesto.tema_minor && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.7 }}
+            className="font-body italic text-center text-ink-faint border-t border-b border-ink/20 py-5 my-10 max-w-md mx-auto leading-relaxed"
+          >
+            {manifesto.tema_minor}
+          </motion.p>
+        )}
+
+        {/* Penutup */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.8 }}
+          className="font-body text-[1.05rem] leading-[1.72] mt-10"
+          style={{ textAlign: "justify", hyphens: "auto" }}
+        >
+          {manifesto.penutup}
+        </motion.p>
+
+        {/* Signature block */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.95 }}
+          className="mt-14 flex flex-col items-end"
+        >
+          <svg width="160" height="36" viewBox="0 0 160 36" className="mb-1">
+            <path
+              d="M 4 18 Q 24 4, 44 18 T 84 18 Q 102 28, 124 16 T 156 22"
+              stroke="#b8412c"
+              strokeWidth="1.5"
+              fill="none"
+              strokeLinecap="round"
+            />
+            <circle cx="156" cy="22" r="1.6" fill="#b8412c" />
+          </svg>
+          <div
+            className="font-display italic text-[1.4rem] text-clay leading-none"
+            style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+          >
+            {manifesto.tanda}
+          </div>
+          <div className="ribbon text-ink-faint mt-2">
+            ── Termenung di tanah sendiri ──
+          </div>
+        </motion.div>
+
+        {/* Closing ornament + actions */}
+        <div className="mt-14 flex items-center gap-3">
+          <div className="flex-1 h-px bg-ink/30" />
+          <span className="text-clay text-base">✻</span>
+          <div className="flex-1 h-px bg-ink/30" />
+        </div>
+
+        <div className="mt-7 flex flex-wrap gap-3 justify-center">
+          <button
+            onClick={() => navigator.clipboard.writeText(manifestoToText(manifesto))}
+            className="ribbon px-5 py-3 bg-ink text-paper hover:bg-clay transition-colors"
+          >
+            Salin Pamflet ↘
+          </button>
+          {secondaryAction}
+        </div>
+      </div>
+
+      {/* Bottom ribbon */}
+      <div className="border-t-2 border-ink/80 px-6 md:px-10 py-3 ribbon flex justify-between items-center text-ink-soft">
+        <span>Pamflet · Edisi 01</span>
+        <span className="text-clay">❋</span>
+      </div>
+    </>
+  );
+}
+
+type ViewProps = {
   manifesto: Manifesto | null;
   open: boolean;
   onClose: () => void;
 };
 
-export function ManifestoView({ manifesto, open, onClose }: Props) {
+export function ManifestoView({ manifesto, open, onClose }: ViewProps) {
   return (
     <AnimatePresence>
       {open && manifesto && (
@@ -19,80 +251,37 @@ export function ManifestoView({ manifesto, open, onClose }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-          />
-          <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 200, damping: 22 }}
-            className="fixed inset-4 md:inset-x-1/2 md:-translate-x-1/2 md:w-full md:max-w-2xl md:inset-y-12 z-50 bg-gradient-to-b from-amber-50 to-white rounded-3xl shadow-2xl overflow-y-auto p-8 md:p-12 border border-amber-200"
-            style={{ maxWidth: "min(42rem, calc(100vw - 2rem))" }}
+            className="fixed inset-0 z-40 bg-ink/85 cursor-pointer"
           >
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold"
-              aria-label="Tutup"
-            >
-              ×
-            </button>
-
-            <div className="text-center mb-6">
-              <h1 className="text-3xl md:text-4xl font-serif font-bold text-stone-800">
-                {manifesto.judul}
-              </h1>
-              <p className="text-sm text-stone-500 mt-2 italic">{manifesto.subjudul}</p>
-            </div>
-
-            <div className="prose prose-stone max-w-none">
-              <p className="text-lg leading-relaxed text-stone-700 italic border-l-4 border-amber-300 pl-4 mb-6">
-                {manifesto.pembuka}
-              </p>
-
-              <div className="space-y-4 my-8">
-                {manifesto.tema_utama.map((t, i) => (
-                  <motion.div
-                    key={t.nama}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + i * 0.15 }}
-                    className="bg-white/60 rounded-xl p-4 border border-amber-100"
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-2xl">{t.emoji}</span>
-                      <span className="font-semibold text-stone-800">{t.nama}</span>
-                      <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full ml-auto">
-                        {t.jumlah_suara} suara
-                      </span>
-                    </div>
-                    <p className="text-stone-700 leading-relaxed">{t.intisari}</p>
-                  </motion.div>
-                ))}
-              </div>
-
-              {manifesto.tema_minor && (
-                <p className="text-stone-600 italic text-center mb-6">{manifesto.tema_minor}</p>
-              )}
-
-              <p className="text-lg leading-relaxed text-stone-700 mt-8">{manifesto.penutup}</p>
-
-              <p className="text-right text-stone-700 font-serif italic mt-8 text-lg">
-                {manifesto.tanda}
-              </p>
-            </div>
-
-            <div className="mt-8 flex gap-2 justify-center">
-              <button
-                onClick={() => {
-                  const text = `${manifesto.judul}\n${manifesto.subjudul}\n\n${manifesto.pembuka}\n\n${manifesto.tema_utama.map(t => `${t.emoji} ${t.nama} (${t.jumlah_suara} suara)\n${t.intisari}`).join("\n\n")}\n\n${manifesto.tema_minor}\n\n${manifesto.penutup}\n\n${manifesto.tanda}`;
-                  navigator.clipboard.writeText(text);
-                }}
-                className="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-sm font-medium"
-              >
-                Salin Teks
-              </button>
-            </div>
+            <div className="absolute inset-0 noise-overlay opacity-40 mix-blend-overlay pointer-events-none" />
           </motion.div>
+
+          <div className="fixed inset-0 z-50 overflow-y-auto pointer-events-none">
+            <motion.article
+              initial={{ opacity: 0, y: 50, rotate: -1.4 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              exit={{ opacity: 0, y: 40, rotate: 0.8 }}
+              transition={{ type: "spring", stiffness: 160, damping: 22 }}
+              className="relative bg-paper text-ink mx-3 md:mx-auto my-6 md:my-10 max-w-[44rem] pointer-events-auto"
+              style={{
+                boxShadow:
+                  "0 30px 70px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(27,29,34,0.18)",
+              }}
+            >
+              <ManifestoContent
+                manifesto={manifesto}
+                onClose={onClose}
+                secondaryAction={
+                  <button
+                    onClick={onClose}
+                    className="ribbon px-5 py-3 bg-paper text-ink hover:bg-paper-3 border border-ink/50 transition-colors"
+                  >
+                    Tutup ✕
+                  </button>
+                }
+              />
+            </motion.article>
+          </div>
         </>
       )}
     </AnimatePresence>

@@ -3,25 +3,79 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper:      #f1e7d0;
+  --paper-2:    #e7dabe;
+  --paper-3:    #d9c9a4;
+  --ink:        #1b1d22;
+  --ink-soft:   #3b3d44;
+  --ink-faint:  #6c6a63;
+  --clay:       #b8412c;
+  --clay-deep:  #7d2a1a;
+  --moss:       #4a5a36;
+  --moss-deep:  #2c3720;
+  --ochre:      #c8932a;
+  --rule:       #8a7853;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), Georgia, serif;
+  font-feature-settings: "ss01", "kern";
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Noise grain overlay for paper texture */
+.noise-overlay {
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 200px 200px;
+}
+
+/* Subtle batik-inspired kawung pattern */
+.batik-overlay {
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'><g fill='none' stroke='%231b1d22' stroke-width='0.6' opacity='0.5'><circle cx='15' cy='15' r='9'/><circle cx='45' cy='15' r='9'/><circle cx='15' cy='45' r='9'/><circle cx='45' cy='45' r='9'/><circle cx='30' cy='30' r='3'/></g></svg>");
+  background-size: 60px 60px;
+}
+
+/* Drop cap for manifesto opening */
+.drop-cap::first-letter {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 5.5em;
+  line-height: 0.85;
+  float: left;
+  margin: 0.05em 0.12em -0.1em 0;
+  color: var(--clay);
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 1;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .display-soft {
+    font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 1;
   }
+  .display-crisp {
+    font-variation-settings: "SOFT" 30, "opsz" 144, "WONK" 0;
+  }
+  .ribbon {
+    font-family: var(--font-mono), monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+  }
+  .rule-double {
+    border-top: 1px solid var(--ink);
+    box-shadow: 0 3px 0 -2px var(--ink);
+  }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
 }
